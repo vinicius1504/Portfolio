@@ -28,6 +28,7 @@ export function Effects() {
     for (const el of targets) if (!el.classList.contains("in")) observer.observe(el);
 
     const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
       const card = (e.target as Element | null)?.closest<HTMLElement>(".spot");
       if (!card) return;
       const rect = card.getBoundingClientRect();
