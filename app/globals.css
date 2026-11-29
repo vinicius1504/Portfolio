@@ -1468,3 +1468,48 @@ textarea {
     flex-direction: row-reverse;
   }
 }
+
+/* ---------- Telas de toque ---------- */
+/* No toque o :hover fica "grudado" depois do dedo sair; aqui os efeitos de cursor são desligados
+   e o que pesa na GPU (desfoque de fundo, auroras animadas) é aliviado. */
+
+@media (hover: none) {
+  .spot::before,
+  .spot::after {
+    display: none;
+  }
+
+  .timeline .card:hover,
+  .project:hover,
+  .reveal-ready .project[data-reveal].in:hover,
+  .btn:hover,
+  .socials a:hover,
+  .team li:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .project:hover .project-media img,
+  .project:hover .cover {
+    transform: none;
+  }
+
+  .marquee:hover .marquee-track {
+    animation-play-state: running;
+  }
+
+  .card {
+    backdrop-filter: none;
+    background: linear-gradient(160deg, rgba(20, 23, 38, 0.92), rgba(12, 14, 24, 0.92));
+  }
+
+  .aurora {
+    filter: blur(60px);
+    animation: none;
+    will-change: auto;
+  }
+
+  .float-tag {
+    backdrop-filter: none;
+  }
+}

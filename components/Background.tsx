@@ -17,6 +17,8 @@ export function Background() {
     if (!canvas || !ctx) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Em telas de toque: menos partículas e sem linhas até o cursor.
+    const touch = window.matchMedia("(hover: none)").matches;
     const pointer = { x: -9999, y: -9999 };
     let particles: Particle[] = [];
     let width = 0;
@@ -30,7 +32,7 @@ export function Background() {
       canvas.width = width * dpr;
       canvas.height = height * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.min(90, Math.round((width * height) / 16000));
+      const count = Math.min(touch ? 36 : 90, Math.round((width * height) / 16000));
       particles = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
@@ -91,6 +93,7 @@ export function Background() {
     };
 
     const onPointer = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
       pointer.x = e.clientX;
       pointer.y = e.clientY;
     };
@@ -99,16 +102,23 @@ export function Background() {
       pointer.y = -9999;
     };
 
+    // No celular a barra do navegador sobe e desce ao rolar e dispara "resize" só na altura.
+    // Refazer as partículas a cada vez piscava a tela; só refaz se a largura mudar ou a altura mudar muito.
+    const onResize = () => {
+      if (window.innerWidth === width && Math.abs(window.innerHeight - height) < 200) return;
+      resize();
+    };
+
     resize();
     start();
-    window.addEventListener("resize", resize);
+    window.addEventListener("resize", onResize);
     window.addEventListener("pointermove", onPointer, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeave);
     document.addEventListener("visibilitychange", start);
 
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener("resize", resize);
+      window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onPointer);
       document.documentElement.removeEventListener("pointerleave", onLeave);
       document.removeEventListener("visibilitychange", start);
