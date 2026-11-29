@@ -1513,3 +1513,10 @@ textarea {
     backdrop-filter: none;
   }
 }
+
+@media (hover: none) {
+  .scrolled .header-inner,
+  .header.open .header-inner {
+    background: rgba(10, 12, 22, 0.94);
+  }
+}
