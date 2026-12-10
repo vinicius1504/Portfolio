@@ -1,8 +1,6 @@
 import Image from "next/image";
 import type { Content, Lang } from "@/content/types";
 import { site, skillRows, type Skill } from "@/content/site";
-import { PortraitFlip } from "./PortraitFlip";
-import { worldText } from "@/content/world";
 import { Background } from "./Background";
 import { Effects } from "./Effects";
 import { Header } from "./Header";
@@ -111,16 +109,13 @@ export function Portfolio({ lang, content: c }: { lang: Lang; content: Content }
               </a>
             </div>
             <Socials />
-            <a className="flip-pill" href={lang === "pt" ? "/3d" : "/en/3d"}>
-              ✦ {worldText[lang].flipPill}
-            </a>
           </div>
 
           <div className="hero-visual" aria-hidden>
             <div className="orbit orbit-a" />
             <div className="orbit orbit-b" />
             <div className="portrait">
-              <PortraitFlip lang={lang} photo={site.photo} />
+              <Image src={site.photo} alt="" width={420} height={420} priority />
             </div>
             <span className="float-tag tag-a">&lt;dev /&gt;</span>
             <span className="float-tag tag-b">{"{ web }"}</span>
