@@ -127,7 +127,7 @@ export const en: Content = {
         description:
           "Online editor for electronic invoice (NF-e) XML files, built for accountants: fixes individual fields without touching the rest of the file, keeping the signature and protocol intact. Self-hosted on my VPS, with per-user page access control and recurring billing.",
         technologies: ["Next.js", "Fastify", "Prisma", "PostgreSQL", "TypeScript", "Docker"],
-        accent: "#f59e0b",
+        image: "/projects/notalab.png",
         link: { href: "https://notalab.viniciusleite.dev.br", kind: "site" },
         featured: true,
       },
@@ -138,7 +138,6 @@ export const en: Content = {
         technologies: ["Angular", "Node.js", "AWS", "C++"],
         image: "/projects/globoo.png",
         link: { href: "https://app.globoo.io", kind: "site" },
-        featured: true,
         collaborators: [
           { name: "Vinicius Leite", role: "Front-end Developer", image: "/people/vinicius.jpg" },
           { name: "Pedro Trotta", role: "Full-Stack Developer", image: "/people/pedro.webp" },

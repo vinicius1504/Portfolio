@@ -127,7 +127,7 @@ export const pt: Content = {
         description:
           "Editor online de XML de notas fiscais eletrônicas para contadores: corrige campos da NF-e sem alterar o resto do arquivo, mantendo assinatura e protocolo intactos. Hospedado na minha VPS, com controle de páginas por usuário e cobrança recorrente.",
         technologies: ["Next.js", "Fastify", "Prisma", "PostgreSQL", "TypeScript", "Docker"],
-        accent: "#f59e0b",
+        image: "/projects/notalab.png",
         link: { href: "https://notalab.viniciusleite.dev.br", kind: "site" },
         featured: true,
       },
@@ -138,7 +138,6 @@ export const pt: Content = {
         technologies: ["Angular", "Node.js", "AWS", "C++"],
         image: "/projects/globoo.png",
         link: { href: "https://app.globoo.io", kind: "site" },
-        featured: true,
         collaborators: [
           { name: "Vinicius Leite", role: "Desenvolvedor Front-end", image: "/people/vinicius.jpg" },
           { name: "Pedro Trotta", role: "Desenvolvedor Full-Stack", image: "/people/pedro.webp" },
