@@ -175,25 +175,6 @@ export const en: Content = {
         link: { href: "https://coup-dev-edition.vercel.app", kind: "site" },
       },
       {
-        title: "Financial Control System",
-        description:
-          "Complete personal finance system built in PHP, with a modern interface and reporting features.",
-        technologies: ["PHP", "MySQL", "HTML", "CSS", "JavaScript"],
-        image: "/projects/controle-financeiro.png",
-        link: {
-          href: "https://github.com/vinicius1504/Sistema-de-controle-financeiro",
-          kind: "github",
-        },
-      },
-      {
-        title: "Games E-commerce",
-        description:
-          "E-commerce platform specialized in games, with shopping cart, payments and product management.",
-        technologies: ["Node.js", "React", "MongoDB", "Express"],
-        image: "/projects/ecommerce-games.jpg",
-        link: { href: "https://github.com/vinicius1504/E-commerceGames", kind: "github" },
-      },
-      {
         title: "Backup System",
         description:
           "Automated tool for file and database backups, with scheduling and integrity checks.",
