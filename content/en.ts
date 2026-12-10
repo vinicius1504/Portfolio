@@ -123,6 +123,15 @@ export const en: Content = {
         featured: true,
       },
       {
+        title: "NotaLab",
+        description:
+          "Online editor for electronic invoice (NF-e) XML files, built for accountants: fixes individual fields without touching the rest of the file, keeping the signature and protocol intact. Self-hosted on my VPS, with per-user page access control and recurring billing.",
+        technologies: ["Next.js", "Fastify", "Prisma", "PostgreSQL", "TypeScript", "Docker"],
+        accent: "#f59e0b",
+        link: { href: "https://notalab.viniciusleite.dev.br", kind: "site" },
+        featured: true,
+      },
+      {
         title: "Globoo.io",
         description:
           "Complete financial system, with exchange, crowdfunding, tokenizer, bank and community cycle.",

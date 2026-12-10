@@ -123,6 +123,15 @@ export const pt: Content = {
         featured: true,
       },
       {
+        title: "NotaLab",
+        description:
+          "Editor online de XML de notas fiscais eletrônicas para contadores: corrige campos da NF-e sem alterar o resto do arquivo, mantendo assinatura e protocolo intactos. Hospedado na minha VPS, com controle de páginas por usuário e cobrança recorrente.",
+        technologies: ["Next.js", "Fastify", "Prisma", "PostgreSQL", "TypeScript", "Docker"],
+        accent: "#f59e0b",
+        link: { href: "https://notalab.viniciusleite.dev.br", kind: "site" },
+        featured: true,
+      },
+      {
         title: "Globoo.io",
         description:
           "Sistema financeiro completo, com exchange, crowdfunding, tokenizadora, bank e community cycle.",
