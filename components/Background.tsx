@@ -15,7 +15,8 @@ const LOGOS = [
   { name: "Gemini", color: "120, 160, 255", path: "M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81" },
 ];
 
-type Stream = { x: number; y: number; speed: number; len: number; k: number };
+type Stream = { x: number; y: number; speed: number; len: number };
+type Pt = { x: number; y: number };
 type Phase = "fall" | "impact" | "inspect" | "fix" | "fade";
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -73,30 +74,57 @@ export function Background() {
     let vy = 0;
     let logo = logos[0];
     let streams: Stream[] = [];
-    let rain = 0;
+    let rain = 0; // abertura do buraco, 0..1
+    let hole: Pt[] = []; // contorno irregular, relativo ao centro
+    let cracks: Pt[][] = [];
+    let holeR = CELL * 1.4;
 
     const start = () => {
       const cols = Math.floor(w / CELL);
       const rows = Math.floor(h / CELL);
-      col = Math.floor(Math.random() * Math.max(1, cols - 1));
-      row = Math.max(3, rows - 1); // cai até o chão da tela
+      // Em telas largas cai nas laterais, onde há menos conteúdo por cima.
+      const side = Math.random() < 0.5;
+      col = w > 1250 ? (side ? 1 + Math.floor(Math.random() * 2) : cols - 3 - Math.floor(Math.random() * 2)) : Math.floor(Math.random() * Math.max(1, cols - 1));
+      col = clamp(col, 0, Math.max(0, cols - 1));
+      row = Math.max(3, rows - 2); // cai até perto do chão da tela
       by = -CELL;
       vy = 0;
       logo = logos[Math.floor(Math.random() * logos.length)];
       streams = [];
-      // Faixa de código atrás do bloco: 4 fios por coluna, forte no centro e mais fraca nas bordas.
-      for (let c = col - 2; c <= col + 2; c++) {
-        if (c < 0 || (c + 1) * CELL > w + CELL) continue;
-        const k = Math.abs(c - col) === 2 ? 0.4 : 1;
-        for (let i = 0; i < 4; i++) {
-          streams.push({
-            x: c * CELL + 8 + i * 16,
-            y: -Math.random() * h,
-            speed: 160 + Math.random() * 260,
-            len: 10 + Math.floor(Math.random() * 14),
-            k,
-          });
+      // Buraco irregular na "parede", centrado onde o bloco vai bater.
+      holeR = CELL * 2;
+      hole = [];
+      const n = 16;
+      for (let i = 0; i < n; i++) {
+        const ang = (i / n) * Math.PI * 2;
+        const r = holeR * (0.72 + Math.random() * 0.4);
+        hole.push({ x: Math.cos(ang) * r, y: Math.sin(ang) * r * 0.9 });
+      }
+      // Rachaduras que saem do buraco pela parede.
+      cracks = [];
+      for (let i = 0; i < 9; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        let px = Math.cos(ang) * holeR * 0.7;
+        let py = Math.sin(ang) * holeR * 0.7;
+        const line: Pt[] = [{ x: px, y: py }];
+        const steps = 3 + Math.floor(Math.random() * 3);
+        for (let k = 0; k < steps; k++) {
+          const a2 = ang + (Math.random() - 0.5) * 0.9;
+          const len = 24 + Math.random() * 40;
+          px += Math.cos(a2) * len;
+          py += Math.sin(a2) * len;
+          line.push({ x: px, y: py });
         }
+        cracks.push(line);
+      }
+      // Fios de código dentro do buraco (16px por coluna de caractere).
+      for (let x = -holeR * 1.2; x <= holeR * 1.2; x += 16) {
+        streams.push({
+          x,
+          y: -holeR - Math.random() * holeR * 2,
+          speed: 140 + Math.random() * 240,
+          len: 6 + Math.floor(Math.random() * 10),
+        });
       }
       phase = "fall";
       phaseT = 0;
@@ -145,28 +173,67 @@ export function Background() {
       ctx.fillRect(Math.floor(mouse.x / CELL) * CELL, Math.floor(mouse.y / CELL) * CELL, CELL, CELL);
     };
 
-    const drawRain = (dt: number) => {
+    const drawHole = (dt: number) => {
       if (rain <= 0.01) return;
-      const px = (col - 1) * CELL;
-      const g = ctx.createLinearGradient(px, 0, px + CELL * 3, 0);
-      g.addColorStop(0, `rgba(${ACCENT},0)`);
-      g.addColorStop(0.5, `rgba(${ACCENT},${0.06 * rain})`);
+      const cx = col * CELL + CELL / 2;
+      const cy = row * CELL + CELL / 2;
+      const path = () => {
+        ctx.beginPath();
+        hole.forEach((p, i) => {
+          const x = cx + p.x * rain;
+          const y = cy + p.y * rain;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+      };
+
+      // rachaduras na parede
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = `rgba(255,255,255,${0.22 * rain})`;
+      for (const line of cracks) {
+        ctx.beginPath();
+        line.forEach((p, i) => {
+          const x = cx + p.x * rain;
+          const y = cy + p.y * rain;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      }
+
+      // o buraco: fundo escuro cortando a malha, com o código dentro
+      path();
+      ctx.fillStyle = "rgba(5,4,12,0.96)";
+      ctx.fill();
+      ctx.save();
+      path();
+      ctx.clip();
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, holeR);
+      g.addColorStop(0, `rgba(${ACCENT},${0.16 * rain})`);
       g.addColorStop(1, `rgba(${ACCENT},0)`);
       ctx.fillStyle = g;
-      ctx.fillRect(px, 0, CELL * 3, h);
+      ctx.fillRect(cx - holeR * 1.5, cy - holeR * 1.5, holeR * 3, holeR * 3);
       ctx.font = "14px ui-monospace, Menlo, monospace";
       ctx.textAlign = "center";
       for (const s of streams) {
         s.y += s.speed * dt;
-        if (s.y - s.len * 16 > h) s.y = -Math.random() * 200;
+        if (s.y - s.len * 16 > holeR) s.y = -holeR - Math.random() * 120;
         for (let i = 0; i < s.len; i++) {
           const y = s.y - i * 16;
-          if (y < -16 || y > h + 16) continue;
-          const a = (i === 0 ? 0.95 : 0.6 * (1 - i / s.len)) * rain * s.k;
+          if (y < -holeR - 16 || y > holeR + 16) continue;
+          const a = (i === 0 ? 0.95 : 0.7 * (1 - i / s.len)) * rain;
           ctx.fillStyle = i === 0 ? `rgba(220,255,236,${a})` : `rgba(${ACCENT},${a})`;
-          ctx.fillText(glyph(), s.x, y);
+          ctx.fillText(glyph(), cx + s.x, cy + y);
         }
       }
+      ctx.restore();
+
+      // borda quebrada
+      path();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = `rgba(${ACCENT},${0.7 * rain})`;
+      ctx.stroke();
     };
 
     const drawBlock = () => {
@@ -268,18 +335,19 @@ export function Background() {
       if (phase === "fall") {
         vy += 1500 * dt;
         by += vy * dt;
-        rain = Math.min(1, rain + dt * 2);
         if (by >= row * CELL) {
           by = row * CELL;
           phase = "impact";
           phaseT = 0;
         }
       } else if (phase === "impact") {
+        rain = clamp(phaseT / 0.3, 0, 1);
         if (phaseT > 0.45) {
           phase = "inspect";
           phaseT = 0;
         }
       } else if (phase === "inspect") {
+        rain = 1;
         if (phaseT > 2.6) {
           phase = "fix";
           phaseT = 0;
@@ -290,14 +358,14 @@ export function Background() {
           phaseT = 0;
         }
       } else {
-        rain = Math.max(0, rain - dt * 1.2);
+        rain = clamp(1 - phaseT / 1.0, 0, 1);
         if (phaseT > 1.2) {
           active = false;
           rain = 0;
           idle = 7 + Math.random() * 6;
         }
       }
-      drawRain(dt);
+      drawHole(dt);
       drawBlock();
       drawLogo();
     };
