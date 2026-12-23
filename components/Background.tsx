@@ -214,34 +214,62 @@ export function Background() {
       ctx.stroke();
     };
 
-    // O pedaço da malha se solta e "cai para a frente": cresce, inclina e some.
+    // O pedaço da malha se solta e tomba para trás (se afasta de quem olha), devagar, até sumir.
     const drawTile = () => {
       if (phase !== "impact") return;
-      const t = clamp(phaseT / 0.75, 0, 1);
-      const e = t * t;
+      const t = clamp(phaseT / 2.4, 0, 1);
+      const e = t * t * (3 - 2 * t); // suave no começo e no fim
       const cx = col * CELL + CELL / 2;
       const cy = row * CELL + CELL / 2;
-      const scale = 1 + e * 0.9;
-      ctx.save();
-      ctx.translate(cx, cy + e * 70);
-      ctx.rotate((e * 0.12) * (col % 2 ? 1 : -1));
-      ctx.scale(scale, scale);
       const R = holeR;
-      ctx.globalAlpha = 1 - e;
-      ctx.fillStyle = "rgba(21,20,38,0.9)";
-      ctx.fillRect(-R, -R, R * 2, R * 2);
-      ctx.strokeStyle = `rgba(${ACCENT},0.6)`;
+      const theta = e * 1.15; // rotação em torno do eixo horizontal
+      const sin = Math.sin(theta);
+      const cos = Math.cos(theta);
+      // projeção em perspectiva: o topo vai para o fundo
+      const proj = (x: number, y: number) => {
+        const z = -y * sin;
+        const p = 1 / (1 + z / 520) / (1 + e * 0.35);
+        return { x: cx + x * p, y: cy + y * cos * p + e * 26 };
+      };
+      const A = proj(-R, -R);
+      const B = proj(R, -R);
+      const C = proj(R, R);
+      const D = proj(-R, R);
+      const alpha = 1 - clamp((t - 0.35) / 0.65, 0, 1);
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.moveTo(A.x, A.y);
+      ctx.lineTo(B.x, B.y);
+      ctx.lineTo(C.x, C.y);
+      ctx.lineTo(D.x, D.y);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(21,20,38,0.92)";
+      ctx.fill();
+      ctx.strokeStyle = `rgba(${ACCENT},0.55)`;
       ctx.lineWidth = 1;
       ctx.beginPath();
       for (let i = 1; i < 3; i++) {
-        ctx.moveTo(-R + i * CELL, -R);
-        ctx.lineTo(-R + i * CELL, R);
-        ctx.moveTo(-R, -R + i * CELL);
-        ctx.lineTo(R, -R + i * CELL);
+        const o = -R + i * CELL;
+        const v1 = proj(o, -R);
+        const v2 = proj(o, R);
+        const h1 = proj(-R, o);
+        const h2 = proj(R, o);
+        ctx.moveTo(v1.x, v1.y);
+        ctx.lineTo(v2.x, v2.y);
+        ctx.moveTo(h1.x, h1.y);
+        ctx.lineTo(h2.x, h2.y);
       }
       ctx.stroke();
       ctx.lineWidth = 2;
-      ctx.strokeRect(-R, -R, R * 2, R * 2);
+      ctx.beginPath();
+      ctx.moveTo(A.x, A.y);
+      ctx.lineTo(B.x, B.y);
+      ctx.lineTo(C.x, C.y);
+      ctx.lineTo(D.x, D.y);
+      ctx.closePath();
+      ctx.stroke();
       ctx.restore();
     };
 
@@ -317,8 +345,8 @@ export function Background() {
 
       phaseT += dt;
       if (phase === "impact") {
-        rain = clamp((phaseT - 0.2) / 0.35, 0, 1);
-        if (phaseT > 0.8) {
+        rain = clamp((phaseT - 0.6) / 0.9, 0, 1);
+        if (phaseT > 2.5) {
           phase = "inspect";
           phaseT = 0;
         }
