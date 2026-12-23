@@ -7,7 +7,6 @@ import { useEffect, useRef } from "react";
 
 const CELL = 64;
 const ACCENT = "0, 245, 138";
-const BUG = "255, 93, 108";
 
 const LOGOS = [
   { name: "Claude", color: "217, 119, 87", path: "m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z" },
@@ -17,7 +16,7 @@ const LOGOS = [
 
 type Stream = { x: number; y: number; speed: number; len: number };
 type Pt = { x: number; y: number };
-type Phase = "fall" | "impact" | "inspect" | "fix" | "fade";
+type Phase = "impact" | "inspect" | "fix" | "fade";
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const GLYPHS = "0123456789ABCDEF<>/{}=;";
@@ -64,14 +63,12 @@ export function Background() {
     window.addEventListener("pointermove", onMove, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeave);
 
-    let phase: Phase = "fall";
+    let phase: Phase = "impact";
     let phaseT = 0;
     let idle = 2.5;
     let active = false;
     let col = 0;
     let row = 0;
-    let by = 0;
-    let vy = 0;
     let logo = logos[0];
     let streams: Stream[] = [];
     let rain = 0; // abertura do buraco, 0..1
@@ -87,8 +84,6 @@ export function Background() {
       col = w > 1250 ? (side ? 1 + Math.floor(Math.random() * 2) : cols - 3 - Math.floor(Math.random() * 2)) : Math.floor(Math.random() * Math.max(1, cols - 1));
       col = clamp(col, 0, Math.max(0, cols - 1));
       row = Math.max(3, rows - 2); // cai até perto do chão da tela
-      by = -CELL;
-      vy = 0;
       logo = logos[Math.floor(Math.random() * logos.length)];
       streams = [];
       // Buraco quadrado na "parede", alinhado à malha (3x3 células) e centrado no bloco.
@@ -109,7 +104,7 @@ export function Background() {
           len: 6 + Math.floor(Math.random() * 10),
         });
       }
-      phase = "fall";
+      phase = "impact";
       phaseT = 0;
       active = true;
     };
@@ -219,37 +214,35 @@ export function Background() {
       ctx.stroke();
     };
 
-    const drawBlock = () => {
-      const x = col * CELL;
-      const fixed = phase === "fix" || phase === "fade";
-      const c = fixed ? ACCENT : BUG;
-      const shake = phase === "impact" ? Math.sin(phaseT * 70) * 3 * (1 - phaseT / 0.45) : 0;
-      const y = by;
-      if (phase === "fall") {
-        const g = ctx.createLinearGradient(0, y - CELL * 2.5, 0, y);
-        g.addColorStop(0, `rgba(${c},0)`);
-        g.addColorStop(1, `rgba(${c},0.18)`);
-        ctx.fillStyle = g;
-        ctx.fillRect(x + 8, y - CELL * 2.5, CELL - 16, CELL * 2.5);
+    // O pedaço da malha se solta e "cai para a frente": cresce, inclina e some.
+    const drawTile = () => {
+      if (phase !== "impact") return;
+      const t = clamp(phaseT / 0.75, 0, 1);
+      const e = t * t;
+      const cx = col * CELL + CELL / 2;
+      const cy = row * CELL + CELL / 2;
+      const scale = 1 + e * 0.9;
+      ctx.save();
+      ctx.translate(cx, cy + e * 70);
+      ctx.rotate((e * 0.12) * (col % 2 ? 1 : -1));
+      ctx.scale(scale, scale);
+      const R = holeR;
+      ctx.globalAlpha = 1 - e;
+      ctx.fillStyle = "rgba(21,20,38,0.9)";
+      ctx.fillRect(-R, -R, R * 2, R * 2);
+      ctx.strokeStyle = `rgba(${ACCENT},0.6)`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let i = 1; i < 3; i++) {
+        ctx.moveTo(-R + i * CELL, -R);
+        ctx.lineTo(-R + i * CELL, R);
+        ctx.moveTo(-R, -R + i * CELL);
+        ctx.lineTo(R, -R + i * CELL);
       }
-      const k = phase === "fade" ? clamp(1 - phaseT / 0.9, 0, 1) : 1;
-      ctx.fillStyle = `rgba(${c},${0.16 * k})`;
-      ctx.strokeStyle = `rgba(${c},${0.9 * k})`;
+      ctx.stroke();
       ctx.lineWidth = 2;
-      ctx.fillRect(x + 5 + shake, y + 5, CELL - 10, CELL - 10);
-      ctx.strokeRect(x + 5 + shake, y + 5, CELL - 10, CELL - 10);
-      if (!fixed && phase !== "fall") {
-        ctx.beginPath();
-        ctx.moveTo(x + 14, y + 12);
-        ctx.lineTo(x + 30, y + 30);
-        ctx.lineTo(x + 24, y + 40);
-        ctx.lineTo(x + 46, y + 54);
-        ctx.stroke();
-      }
-      if (phase === "impact" && phaseT < 0.35) {
-        ctx.fillStyle = `rgba(${BUG},${0.35 * (1 - phaseT / 0.35)})`;
-        ctx.fillRect(x - CELL, y + CELL - 2, CELL * 3, 3);
-      }
+      ctx.strokeRect(-R, -R, R * 2, R * 2);
+      ctx.restore();
     };
 
     const drawLogo = () => {
@@ -263,7 +256,7 @@ export function Background() {
       const size = 40 * (0.6 + 0.4 * appear);
       const bw = 156;
       const bx = clamp(x + CELL / 2 - bw / 2, 8, w - bw - 8);
-      const cy = y - 42 - 5 * Math.sin(performance.now() / 260);
+      const cy = y + CELL / 2 + 4 * Math.sin(performance.now() / 260);
 
       ctx.fillStyle = `rgba(21,20,38,${0.94 * a})`;
       ctx.strokeStyle = `rgba(${logo.color},${0.6 * a})`;
@@ -285,13 +278,21 @@ export function Background() {
       ctx.textAlign = "left";
       ctx.fillStyle = `rgba(255,255,255,${a})`;
       ctx.fillText(logo.name, tx, cy - 3);
-      ctx.fillStyle = `rgba(${phase === "inspect" ? BUG : ACCENT},${a})`;
+      ctx.fillStyle = `rgba(${ACCENT},${a})`;
       ctx.fillText(phase === "inspect" ? "fixing..." : "fixed", tx, cy + 14);
 
       if (phase === "inspect") {
-        const sy = y + 6 + ((phaseT * 1.6) % 1) * (CELL - 12);
-        ctx.fillStyle = `rgba(${ACCENT},0.55)`;
-        ctx.fillRect(x + 6, sy, CELL - 12, 2);
+        // varredura verde de análise sobre o quadrado inteiro
+        const cx = x + CELL / 2;
+        const top = y + CELL / 2 - holeR;
+        const sy = top + ((phaseT * 0.55) % 1) * holeR * 2;
+        const g = ctx.createLinearGradient(0, sy - 28, 0, sy);
+        g.addColorStop(0, `rgba(${ACCENT},0)`);
+        g.addColorStop(1, `rgba(${ACCENT},0.28)`);
+        ctx.fillStyle = g;
+        ctx.fillRect(cx - holeR, sy - 28, holeR * 2, 28);
+        ctx.fillStyle = `rgba(${ACCENT},0.9)`;
+        ctx.fillRect(cx - holeR, sy, holeR * 2, 2);
       }
     };
 
@@ -315,17 +316,9 @@ export function Background() {
       }
 
       phaseT += dt;
-      if (phase === "fall") {
-        vy += 1500 * dt;
-        by += vy * dt;
-        if (by >= row * CELL) {
-          by = row * CELL;
-          phase = "impact";
-          phaseT = 0;
-        }
-      } else if (phase === "impact") {
-        rain = clamp(phaseT / 0.3, 0, 1);
-        if (phaseT > 0.45) {
+      if (phase === "impact") {
+        rain = clamp((phaseT - 0.2) / 0.35, 0, 1);
+        if (phaseT > 0.8) {
           phase = "inspect";
           phaseT = 0;
         }
@@ -349,7 +342,7 @@ export function Background() {
         }
       }
       drawHole(dt);
-      drawBlock();
+      drawTile();
       drawLogo();
     };
 
