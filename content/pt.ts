@@ -111,7 +111,6 @@ export const pt: Content = {
     title: "Meus projetos",
     viewSite: "Ver projeto",
     viewCode: "Ver código",
-    team: "Equipe",
     items: [
       {
         title: "DuckChat",
@@ -125,11 +124,10 @@ export const pt: Content = {
       {
         title: "NotaLab",
         description:
-          "Editor online de XML de notas fiscais eletrônicas para contadores: corrige campos da NF-e sem alterar o resto do arquivo, mantendo assinatura e protocolo intactos. Hospedado na minha VPS, com controle de páginas por usuário e cobrança recorrente.",
+          "Editor online de XML de notas fiscais eletrônicas para contadores: corrige campos da NF-e sem alterar o resto do arquivo, mantendo assinatura e protocolo intactos. Hospedado na minha VPS, com controle de páginas por usuário.",
         technologies: ["Next.js", "Fastify", "Prisma", "PostgreSQL", "TypeScript", "Docker"],
         image: "/projects/notalab.png",
         link: { href: "https://notalab.viniciusleite.dev.br", kind: "site" },
-        featured: true,
       },
       {
         title: "Globoo.io",
@@ -138,16 +136,6 @@ export const pt: Content = {
         technologies: ["Angular", "Node.js", "AWS", "C++"],
         image: "/projects/globoo.png",
         link: { href: "https://app.globoo.io", kind: "site" },
-        collaborators: [
-          { name: "Vinicius Leite", role: "Desenvolvedor Front-end", image: "/people/vinicius.jpg" },
-          { name: "Pedro Trotta", role: "Desenvolvedor Full-Stack", image: "/people/pedro.webp" },
-          { name: "Cleverton", role: "Desenvolvedor", image: "/people/cleverton.jpg" },
-          { name: "Douglas", role: "Desenvolvedor", image: "/people/douglas.jpg" },
-          { name: "Isabela", role: "Designer", image: "/people/isabela.jpg" },
-          { name: "José", role: "Desenvolvedor", image: "/people/jose.jpg" },
-          { name: "Kevin", role: "Desenvolvedor", image: "/people/kevin.jpg" },
-          { name: "Weverton", role: "Desenvolvedor", image: "/people/weverton.jpg" },
-        ],
       },
       {
         title: "PlannerDuck",

@@ -1,7 +1,6 @@
 import Image from "next/image";
 import type { Content, Lang } from "@/content/types";
 import { site, skillRows, type Skill } from "@/content/site";
-import { Background } from "./Background";
 import { Effects } from "./Effects";
 import { Header } from "./Header";
 import { ContactForm } from "./ContactForm";
@@ -44,33 +43,29 @@ function Socials() {
 }
 
 function SectionHead({ eyebrow, title }: { eyebrow: string; title: string }) {
+  const words = title.split(" ");
+  const last = words.pop();
   return (
     <div className="section-head" data-reveal>
       <span className="eyebrow">{eyebrow}</span>
-      <h2>{title}</h2>
+      <h2>
+        {words.join(" ")} <span className="accent">{last}</span>
+      </h2>
     </div>
   );
 }
 
-function Marquee({ items, reverse }: { items: Skill[]; reverse?: boolean }) {
-  // A lista é repetida para o loop ficar contínuo; as cópias ficam fora da leitura de tela.
-  const copies = [0, 1, 2, 3];
+function SkillList({ items }: { items: Skill[] }) {
   return (
-    <div className={`marquee${reverse ? " reverse" : ""}`}>
-      <div className="marquee-track">
-        {copies.map((copy) => (
-          <ul key={copy} aria-hidden={copy > 0}>
-            {items.map((skill) => (
-              <li key={skill.name} className="chip">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/icons/${skill.icon}.svg`} alt="" width={26} height={26} loading="lazy" />
-                {skill.name}
-              </li>
-            ))}
-          </ul>
-        ))}
-      </div>
-    </div>
+    <ul className="skills">
+      {items.map((skill) => (
+        <li key={skill.name} className="chip">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/icons/${skill.icon}.svg`} alt="" width={22} height={22} loading="lazy" />
+          {skill.name}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -79,21 +74,16 @@ export function Portfolio({ lang, content: c }: { lang: Lang; content: Content }
 
   return (
     <>
-      <Background />
       <Effects />
       <Header lang={lang} nav={c.nav} />
 
       <main>
         <section id="about" className="hero container">
           <div className="hero-text">
-            <p className="hero-eyebrow">{c.hero.eyebrow}</p>
+            <p className="hero-role">{c.hero.role}</p>
             <h1>
-              {firstName} <span className="gradient-text">{rest.join(" ")}</span>
+              {c.hero.eyebrow} <span className="accent">{firstName} {rest.join(" ")}</span>
             </h1>
-            <p className="hero-role">
-              <span className="role-line" />
-              {c.hero.role}
-            </p>
             <p className="hero-description">{c.hero.description}</p>
             <p className="hero-location">
               <PinIcon />
@@ -112,38 +102,28 @@ export function Portfolio({ lang, content: c }: { lang: Lang; content: Content }
           </div>
 
           <div className="hero-visual" aria-hidden>
-            <div className="orbit orbit-a" />
-            <div className="orbit orbit-b" />
             <div className="portrait">
               <Image src={site.photo} alt="" width={420} height={420} priority />
             </div>
-            <span className="float-tag tag-a">&lt;dev /&gt;</span>
-            <span className="float-tag tag-b">{"{ web }"}</span>
           </div>
 
-          <a className="scroll-hint" href="#skills">
-            <span className="mouse" />
-            {c.hero.scroll}
-          </a>
         </section>
 
         <section id="skills" className="section">
           <div className="container">
             <SectionHead eyebrow={c.skills.eyebrow} title={c.skills.title} />
           </div>
-          <div className="marquees" data-reveal>
-            <Marquee items={skillRows[0]} />
-            <Marquee items={skillRows[1]} reverse />
+          <div className="container" data-reveal>
+            <SkillList items={skillRows.flat()} />
           </div>
         </section>
 
         <section id="experience" className="section container">
           <SectionHead eyebrow={c.experience.eyebrow} title={c.experience.title} />
-          <ol className="timeline">
+          <ol className="exp-grid">
             {c.experience.items.map((item) => (
               <li key={item.company + item.period} data-reveal>
-                <span className={`dot${item.current ? " live" : ""}`} />
-                <article className="card spot">
+                <article className="card">
                   <header>
                     <div>
                       <h3>{item.position}</h3>
@@ -171,7 +151,7 @@ export function Portfolio({ lang, content: c }: { lang: Lang; content: Content }
         <section id="education" className="section container">
           <SectionHead eyebrow={c.education.eyebrow} title={c.education.title} />
           <div className="education">
-            <div className="card spot edu-card" data-reveal>
+            <div className="card edu-card" data-reveal>
               <h3>{c.education.degreesTitle}</h3>
               <ul className="degrees">
                 {c.education.degrees.map((degree) => (
@@ -185,7 +165,7 @@ export function Portfolio({ lang, content: c }: { lang: Lang; content: Content }
               </ul>
               <p className="languages">{c.education.languages}</p>
             </div>
-            <div className="card spot edu-card" data-reveal>
+            <div className="card edu-card" data-reveal>
               <h3>{c.education.coursesTitle}</h3>
               <ul className="courses">
                 {c.education.courses.map((course) => (
@@ -208,7 +188,7 @@ export function Portfolio({ lang, content: c }: { lang: Lang; content: Content }
             {c.projects.items.map((project) => (
               <article
                 key={project.title}
-                className={`card spot project${project.featured ? " featured" : ""}`}
+                className={`card project${project.featured ? " featured" : ""}`}
                 data-reveal
               >
                 <a
@@ -245,18 +225,6 @@ export function Portfolio({ lang, content: c }: { lang: Lang; content: Content }
                       <li key={tech}>{tech}</li>
                     ))}
                   </ul>
-                  {project.collaborators && project.collaborators.length > 1 && (
-                    <div className="team">
-                      <span>{c.projects.team}</span>
-                      <ul>
-                        {project.collaborators.map((person) => (
-                          <li key={person.name} title={`${person.name} · ${person.role}`}>
-                            <Image src={person.image} alt={`${person.name}, ${person.role}`} width={36} height={36} />
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
                   <a className="project-link" href={project.link.href} target="_blank" rel="noreferrer">
                     {project.link.kind === "github" ? (
                       <>
@@ -275,7 +243,7 @@ export function Portfolio({ lang, content: c }: { lang: Lang; content: Content }
         </section>
 
         <section id="contact" className="section container">
-          <div className="contact card spot" data-reveal>
+          <div className="contact card" data-reveal>
             <div className="contact-intro">
               <span className="eyebrow">{c.contact.eyebrow}</span>
               <h2>{c.contact.title}</h2>

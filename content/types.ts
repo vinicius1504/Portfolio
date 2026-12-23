@@ -9,12 +9,6 @@ export type Experience = {
   description: string;
 };
 
-export type Collaborator = {
-  name: string;
-  role: string;
-  image: string;
-};
-
 export type Project = {
   title: string;
   description: string;
@@ -25,7 +19,6 @@ export type Project = {
   accent?: string;
   link: { href: string; kind: "site" | "github" };
   featured?: boolean;
-  collaborators?: Collaborator[];
 };
 
 export type Education = {
@@ -68,7 +61,6 @@ export type Content = {
     title: string;
     viewSite: string;
     viewCode: string;
-    team: string;
     items: Project[];
   };
   contact: {

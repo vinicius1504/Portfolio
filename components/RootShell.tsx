@@ -6,7 +6,7 @@ import { site } from "@/content/site";
 import "@/app/globals.css";
 
 export const viewport: Viewport = {
-  themeColor: "#06070d",
+  themeColor: "#0f0e1a",
   colorScheme: "dark",
 };
 
