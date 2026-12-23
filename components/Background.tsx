@@ -15,7 +15,7 @@ const LOGOS = [
   { name: "Gemini", color: "120, 160, 255", path: "M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81" },
 ];
 
-type Stream = { x: number; y: number; speed: number; len: number };
+type Stream = { x: number; y: number; speed: number; len: number; k: number };
 type Phase = "fall" | "impact" | "inspect" | "fix" | "fade";
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -84,14 +84,19 @@ export function Background() {
       vy = 0;
       logo = logos[Math.floor(Math.random() * logos.length)];
       streams = [];
-      for (let c = col - 3; c <= col + 3; c++) {
-        if (c < 0 || c * CELL > w) continue;
-        streams.push({
-          x: c * CELL + CELL / 2,
-          y: -Math.random() * h,
-          speed: 140 + Math.random() * 220,
-          len: 8 + Math.floor(Math.random() * 12),
-        });
+      // Faixa de código atrás do bloco: 4 fios por coluna, forte no centro e mais fraca nas bordas.
+      for (let c = col - 2; c <= col + 2; c++) {
+        if (c < 0 || (c + 1) * CELL > w + CELL) continue;
+        const k = Math.abs(c - col) === 2 ? 0.4 : 1;
+        for (let i = 0; i < 4; i++) {
+          streams.push({
+            x: c * CELL + 8 + i * 16,
+            y: -Math.random() * h,
+            speed: 160 + Math.random() * 260,
+            len: 10 + Math.floor(Math.random() * 14),
+            k,
+          });
+        }
       }
       phase = "fall";
       phaseT = 0;
@@ -142,6 +147,13 @@ export function Background() {
 
     const drawRain = (dt: number) => {
       if (rain <= 0.01) return;
+      const px = (col - 1) * CELL;
+      const g = ctx.createLinearGradient(px, 0, px + CELL * 3, 0);
+      g.addColorStop(0, `rgba(${ACCENT},0)`);
+      g.addColorStop(0.5, `rgba(${ACCENT},${0.06 * rain})`);
+      g.addColorStop(1, `rgba(${ACCENT},0)`);
+      ctx.fillStyle = g;
+      ctx.fillRect(px, 0, CELL * 3, h);
       ctx.font = "14px ui-monospace, Menlo, monospace";
       ctx.textAlign = "center";
       for (const s of streams) {
@@ -150,7 +162,7 @@ export function Background() {
         for (let i = 0; i < s.len; i++) {
           const y = s.y - i * 16;
           if (y < -16 || y > h + 16) continue;
-          const a = (i === 0 ? 0.95 : 0.55 * (1 - i / s.len)) * rain;
+          const a = (i === 0 ? 0.95 : 0.6 * (1 - i / s.len)) * rain * s.k;
           ctx.fillStyle = i === 0 ? `rgba(220,255,236,${a})` : `rgba(${ACCENT},${a})`;
           ctx.fillText(glyph(), s.x, y);
         }
