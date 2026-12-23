@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { Content, Lang } from "@/content/types";
 import { site, skillRows, type Skill } from "@/content/site";
+import { Background } from "./Background";
 import { Effects } from "./Effects";
 import { Header } from "./Header";
 import { ContactForm } from "./ContactForm";
@@ -74,6 +75,7 @@ export function Portfolio({ lang, content: c }: { lang: Lang; content: Content }
 
   return (
     <>
+      <Background />
       <Effects />
       <Header lang={lang} nav={c.nav} />
 
