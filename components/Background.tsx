@@ -91,34 +91,17 @@ export function Background() {
       vy = 0;
       logo = logos[Math.floor(Math.random() * logos.length)];
       streams = [];
-      // Buraco irregular na "parede", centrado onde o bloco vai bater.
-      holeR = CELL * 2;
-      hole = [];
-      const n = 16;
-      for (let i = 0; i < n; i++) {
-        const ang = (i / n) * Math.PI * 2;
-        const r = holeR * (0.72 + Math.random() * 0.4);
-        hole.push({ x: Math.cos(ang) * r, y: Math.sin(ang) * r * 0.9 });
-      }
-      // Rachaduras que saem do buraco pela parede.
+      // Buraco quadrado na "parede", alinhado à malha (3x3 células) e centrado no bloco.
+      holeR = CELL * 1.5;
+      hole = [
+        { x: -holeR, y: -holeR },
+        { x: holeR, y: -holeR },
+        { x: holeR, y: holeR },
+        { x: -holeR, y: holeR },
+      ];
       cracks = [];
-      for (let i = 0; i < 9; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        let px = Math.cos(ang) * holeR * 0.7;
-        let py = Math.sin(ang) * holeR * 0.7;
-        const line: Pt[] = [{ x: px, y: py }];
-        const steps = 3 + Math.floor(Math.random() * 3);
-        for (let k = 0; k < steps; k++) {
-          const a2 = ang + (Math.random() - 0.5) * 0.9;
-          const len = 24 + Math.random() * 40;
-          px += Math.cos(a2) * len;
-          py += Math.sin(a2) * len;
-          line.push({ x: px, y: py });
-        }
-        cracks.push(line);
-      }
       // Fios de código dentro do buraco (16px por coluna de caractere).
-      for (let x = -holeR * 1.2; x <= holeR * 1.2; x += 16) {
+      for (let x = -holeR + 8; x < holeR; x += 16) {
         streams.push({
           x,
           y: -holeR - Math.random() * holeR * 2,
@@ -229,7 +212,7 @@ export function Background() {
       }
       ctx.restore();
 
-      // borda quebrada
+      // borda do buraco
       path();
       ctx.lineWidth = 2;
       ctx.strokeStyle = `rgba(${ACCENT},${0.7 * rain})`;
