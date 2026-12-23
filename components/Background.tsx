@@ -79,7 +79,7 @@ export function Background() {
       const cols = Math.floor(w / CELL);
       const rows = Math.floor(h / CELL);
       col = Math.floor(Math.random() * Math.max(1, cols - 1));
-      row = 3 + Math.floor(Math.random() * Math.max(1, rows - 4));
+      row = Math.max(3, rows - 1); // cai até o chão da tela
       by = -CELL;
       vy = 0;
       logo = logos[Math.floor(Math.random() * logos.length)];
@@ -254,7 +254,7 @@ export function Background() {
 
       phaseT += dt;
       if (phase === "fall") {
-        vy += 2600 * dt;
+        vy += 1500 * dt;
         by += vy * dt;
         rain = Math.min(1, rain + dt * 2);
         if (by >= row * CELL) {
